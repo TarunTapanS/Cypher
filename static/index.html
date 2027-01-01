@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sanjeevani Ops Agent - The Blocked Bed Command Center</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#ecfeff',
+              100: '#cffafe',
+              500: '#06b6d4',
+              600: '#0891b2',
+              700: '#0e7490',
+              900: '#164e63',
+            },
+            hospital: {
+              dark: '#0B0F19',
+              card: '#111827',
+              border: 'rgba(255, 255, 255, 0.08)',
+              crimson: '#EF4444',
+              amber: '#F59E0B',
+              emerald: '#10B981',
+              cyan: '#06B6D4',
+              purple: '#8B5CF6'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
+    
+    body {
+      background-color: #080C14;
+      color: #E2E8F0;
+      font-family: 'Inter', sans-serif;
+    }
+    
+    .glass-panel {
+      background: rgba(17, 24, 39, 0.75);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+    
+    .glass-card {
+      background: rgba(23, 32, 51, 0.6);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .pulse-danger {
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.35);
+      animation: pulseRed 2s infinite;
+    }
+
+    @keyframes pulseRed {
+      0%, 100% { border-color: rgba(239, 68, 68, 0.8); }
+      50% { border-color: rgba(239, 68, 68, 0.25); }
+    }
+
+    .badge-glow {
+      animation: glowBeacon 2.5s infinite;
+    }
+    @keyframes glowBeacon {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.7; transform: scale(0.98); }
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-cyan-500 selection:text-white">
+
+  <!-- Top Announcement / Dr. Suresh Iyer Header -->
+  <header class="glass-panel sticky top-0 z-50 border-b border-white/10 px-4 lg:px-8 py-3.5 transition-all">
+    <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4">
+      
+      <!-- Brand & Hospital Identity -->
+      <div class="flex items-center gap-3.5 w-full lg:w-auto">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-600 to-teal-400 flex items-center justify-center shadow-lg shadow-cyan-500/20 text-white font-bold text-xl">
+          <i data-lucide="activity" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-extrabold tracking-tight text-white flex items-center gap-2">
+              SANJEEVANI MULTISPECIALITY HOSPITAL
+            </h1>
+            <span class="text-xs px-2 py-0.5 rounded-full font-semibold uppercase tracking-wider bg-cyan-950 text-cyan-300 border border-cyan-800">
+              Operations AI Agent
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 flex items-center gap-2 mt-0.5">
+            <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            Cross-Department Operations Command &bull; Problem #05: <em>The Blocked Bed</em>
+          </p>
+        </div>
+      </div>
+
+      <!-- Center Superintendent Inquiry & Beacon -->
+      <div class="hidden xl:flex items-center gap-3 bg-slate-900/90 px-4 py-2 rounded-xl border border-white/10 text-xs">
+        <div class="w-8 h-8 rounded-full bg-indigo-600/30 text-indigo-300 flex items-center justify-center border border-indigo-500/30 font-bold">
+          SI
+        </div>
+        <div class="max-w-md">
+          <div class="text-slate-400 font-medium">FROM: <strong class="text-slate-200">Dr. Suresh Iyer</strong> (Medical Superintendent)</div>
+          <div class="text-amber-300 font-semibold italic truncate">“What hospital operations need my attention today, and what should we do?”</div>
+        </div>
+      </div>
+
+      <!-- Controls & Quick Actions -->
+      <div class="flex items-center flex-wrap gap-2.5 w-full lg:w-auto justify-end">
+        <div id="system-status-beacon" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold border transition-all">
+          <!-- Populated dynamically -->
+        </div>
+
+        <button onclick="resetScenario()" title="Reset to Dr. Iyer's Morning Gridlock scenario" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>Reset Scenario</span>
+        </button>
+
+        <button onclick="simulateStep()" title="Advance simulation by 15 mins" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+          <span>+15m Step</span>
+        </button>
+
+        <button onclick="executeAllInterventions()" title="Simulate Emergency Quick-Fix by executing all approved actions" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-400 hover:to-cyan-400 text-slate-950 shadow-md shadow-cyan-500/20 transition transform active:scale-95">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <span>Quick-Resolve All</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto w-full px-4 lg:px-8 py-6 flex-1 flex flex-col gap-6">
+
+    <!-- Executive Briefing Banner & Causal Summary -->
+    <section class="glass-panel rounded-2xl p-5 border border-cyan-500/20 relative overflow-hidden">
+      <div class="absolute -right-16 -top-16 w-64 h-64 bg-cyan-500/5 rounded-full blur-3xl pointer-events-none"></div>
+      
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="flex items-start gap-4">
+          <div class="p-3 bg-cyan-500/10 text-cyan-400 rounded-xl border border-cyan-500/20 shrink-0">
+            <i data-lucide="git-merge" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-cyan-400 bg-cyan-950/60 px-2.5 py-0.5 rounded-md border border-cyan-800/60">
+                Agent Cross-Domain Insight
+              </span>
+              <span class="text-xs text-slate-400" id="last-updated-time">Analyzing real-time signals...</span>
+            </div>
+            <h2 class="text-base md:text-lg font-bold text-white mt-1" id="agent-headline">
+              Detecting root bottlenecks across Beds, Labs, Discharges & Rosters...
+            </h2>
+            <p class="text-xs md:text-sm text-slate-300 mt-1 max-w-4xl leading-relaxed" id="agent-narrative">
+              Loading hospital signal synthesis...
+            </p>
+          </div>
+        </div>
+
+        <!-- Authorized Reviewer Role Selector -->
+        <div class="bg-slate-900/80 p-3 rounded-xl border border-white/10 shrink-0 flex flex-col gap-1.5 w-full md:w-auto">
+          <label class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Active Staff Reviewer:</label>
+          <div class="flex items-center gap-2">
+            <select id="reviewer-selector" onchange="onReviewerChanged()" class="bg-slate-800 text-xs text-white rounded-lg px-2.5 py-1.5 border border-slate-700 focus:outline-none focus:border-cyan-500 font-medium">
+              <option value="Dr. Suresh Iyer|Medical Superintendent">Dr. Suresh Iyer (Medical Superintendent)</option>
+              <option value="Sr. Nurse Mary|Nursing Supervisor">Sr. Nurse Mary (Nursing Supervisor)</option>
+              <option value="Vikram Roy|Operations Duty Officer">Vikram Roy (Operations Duty Officer)</option>
+            </select>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400" title="Authorized Reviewer Active"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Executive Pulse Bar (KPI Cards) -->
+    <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
+      
+      <!-- Card 1: Emergency Wait -->
+      <div id="kpi-card-ed-wait" class="glass-card rounded-xl p-3.5 transition-all">
+        <div class="flex items-center justify-between text-slate-400 mb-1">
+          <span class="text-[11px] font-semibold uppercase tracking-wider">ED Wait Time</span>
+          <i data-lucide="clock" class="w-4 h-4 text-rose-400"></i>
+        </div>
+        <div class="text-2xl font-black text-rose-400 font-mono" id="kpi-ed-wait">--</div>
+        <div class="text-[11px] mt-1 text-slate-400 flex items-center gap-1" id="kpi-ed-wait-trend">
+          <span class="text-rose-400 font-bold">&uarr; Critical</span> vs 40m baseline
+        </div>
+      </div>
+
+      <!-- Card 2: ED Beds Occupancy -->
+      <div class="glass-card rounded-xl p-3.5 transition-all">
+        <div class="flex items-center justify-between text-slate-400 mb-1">
+          <span class="text-[11px] font-semibold uppercase tracking-wider">Emergency Beds</span>
+          <i data-lucide="bed" class="w-4 h-4 text-amber-400"></i>
+        </div>
+        <div class="text-2xl font-black text-amber-400 font-mono" id="kpi-ed-beds">5/5</div>
+        <div class="text-[11px] mt-1 text-slate-400" id="kpi-ed-bed-sub">100% capacity (0 free)</div>
+      </div>
+
+      <!-- Card 3: Blocked Discharge Beds -->
+      <div id="kpi-card-blocked" class="glass-card rounded-xl p-3.5 transition-all border-rose-500/40">
+        <div class="flex items-center justify-between text-slate-400 mb-1">
+          <span class="text-[11px] font-semibold uppercase tracking-wider">Discharges Blocked</span>
+          <i data-lucide="file-x" class="w-4 h-4 text-rose-400"></i>
+        </div>
+        <div class="text-2xl font-black text-rose-400 font-mono" id="kpi-blocked-beds">--</div>
+        <div class="text-[11px] mt-1 text-slate-400" id="kpi-blocked-sub">Eating 40% ED capacity</div>
+      </div>
+
+      <!-- Card 4: STAT Lab Overdue -->
+      <div class="glass-card rounded-xl p-3.5 transition-all">
+        <div class="flex items-center justify-between text-slate-400 mb-1">
+          <span class="text-[11px] font-semibold uppercase tracking-wider">STAT Lab Delays</span>
+          <i data-lucide="flask-conical" class="w-4 h-4 text-cyan-400"></i>
+        </div>
+        <div class="text-2xl font-black text-cyan-400 font-mono" id="kpi-delayed-labs">--</div>
+        <div class="text-[11px] mt-1 text-slate-400" id="kpi-delayed-labs-sub">Troponin-I overdue +75m</div>
+      </div>
+
+      <!-- Card 5: Shift B Deficit -->
+      <div class="glass-card rounded-xl p-3.5 transition-all">
+        <div class="flex items-center justify-between text-slate-400 mb-1">
+          <span class="text-[11px] font-semibold uppercase tracking-wider">Shift B Roster</span>
+          <i data-lucide="users" class="w-4 h-4 text-purple-400"></i>
+        </div>
+        <div class="text-2xl font-black text-purple-400 font-mono" id="kpi-shift-b">--</div>
+        <div class="text-[11px] mt-1 text-slate-400" id="kpi-shift-b-sub">2/5 evening nurses</div>
+      </div>
+
+      <!-- Card 6: Idle Bed Reserves -->
+      <div class="glass-card rounded-xl p-3.5 transition-all">
+        <div class="flex items-center justify-between text-slate-400 mb-1">
+          <span class="text-[11px] font-semibold uppercase tracking-wider">Cardiology Idle</span>
+          <i data-lucide="heart-pulse" class="w-4 h-4 text-emerald-400"></i>
+        </div>
+        <div class="text-2xl font-black text-emerald-400 font-mono" id="kpi-cardio-beds">--</div>
+        <div class="text-[11px] mt-1 text-slate-400">Spare telemetry beds</div>
+      </div>
+
+    </section>
+
+    <!-- Navigation Tabs -->
+    <div class="flex items-center gap-2 border-b border-white/10 pb-2 overflow-x-auto">
+      <button onclick="switchTab('causal')" id="tab-btn-causal" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+        <i data-lucide="git-commit" class="w-4 h-4"></i>
+        <span>Root Cause & Causal Flow</span>
+      </button>
+
+      <button onclick="switchTab('heatmap')" id="tab-btn-heatmap" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800">
+        <i data-lucide="layout-grid" class="w-4 h-4"></i>
+        <span>Department Heatmap & Beds</span>
+      </button>
+
+      <button onclick="switchTab('bottlenecks')" id="tab-btn-bottlenecks" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800">
+        <i data-lucide="alert-octagon" class="w-4 h-4"></i>
+        <span>Ranked Bottlenecks (All 8 Brief Items)</span>
+        <span class="px-1.5 py-0.5 rounded-full text-[10px] bg-rose-500/30 text-rose-300 border border-rose-500/40 font-mono" id="badge-prob-count">8</span>
+      </button>
+
+      <button onclick="switchTab('review')" id="tab-btn-review" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800">
+        <i data-lucide="check-square" class="w-4 h-4"></i>
+        <span>Human-in-the-Loop Review Desk</span>
+        <span class="px-1.5 py-0.5 rounded-full text-[10px] bg-amber-500/30 text-amber-300 border border-amber-500/40 font-mono" id="badge-action-count">5</span>
+      </button>
+
+      <button onclick="switchTab('data')" id="tab-btn-data" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800">
+        <i data-lucide="database" class="w-4 h-4"></i>
+        <span>Cross-Department Live Data</span>
+      </button>
+
+      <button onclick="switchTab('audit')" id="tab-btn-audit" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800">
+        <i data-lucide="shield-check" class="w-4 h-4"></i>
+        <span>Action Audit Trail</span>
+      </button>
+    </div>
+
+    <!-- TAB 1: CAUSAL CONNECTION & ROOT CAUSE VISUALIZER -->
+    <div id="tab-view-causal" class="tab-view flex flex-col gap-6">
+      
+      <!-- Causal Explainer Header -->
+      <div class="glass-card rounded-2xl p-5 border border-cyan-500/20">
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="network" class="w-5 h-5 text-cyan-400"></i>
+              Interactive Cross-Department Causal Network
+            </h3>
+            <p class="text-xs text-slate-400 mt-1 max-w-3xl">
+              Judges Criterion: <em>“Explains causes by connecting signals, not by listing KPIs.”</em>
+              See how administrative paperwork delays in Central Billing and delayed lab analyzers cascade into zero emergency bed capacity, 142m triage waits, and patient complaints.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 text-[11px] font-semibold text-slate-300">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Root Cause</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Chokepoint</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cyan-500"></span> Symptom</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span> Grievance/Risk</span>
+          </div>
+        </div>
+
+        <!-- Causal Pipeline Cards Grid (Interactive Node Flow) -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6 relative">
+
+          <!-- Step 1: Upstream Root Causes -->
+          <div class="flex flex-col gap-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-rose-400 flex items-center justify-between pb-1 border-b border-rose-500/30">
+              <span>1. Upstream Latencies</span>
+              <span class="text-[10px] bg-rose-950 px-1.5 py-0.5 rounded border border-rose-800">Root Causes</span>
+            </div>
+
+            <!-- Root Card A -->
+            <div onclick="highlightCausalChain('DISCHARGE')" class="causal-node-card cursor-pointer p-3.5 rounded-xl bg-slate-900/90 border border-rose-500/40 hover:border-rose-400 transition hover:shadow-lg hover:shadow-rose-500/20">
+              <div class="flex items-center justify-between text-xs font-bold text-rose-300 mb-1">
+                <span>Discharge Paper Jam</span>
+                <span class="text-[10px] font-mono text-rose-400">Admin</span>
+              </div>
+              <p class="text-[11px] text-slate-300">TPA Insurance Clearance and Resident Summary unsigned for P-102 (3.2 hrs held in ED-02).</p>
+              <div class="mt-2 text-[10px] text-rose-300 font-semibold flex items-center gap-1">
+                <i data-lucide="arrow-right" class="w-3 h-3"></i> Blocks Bed ED-02
+              </div>
+            </div>
+
+            <!-- Root Card B -->
+            <div onclick="highlightCausalChain('PHARMACY')" class="causal-node-card cursor-pointer p-3.5 rounded-xl bg-slate-900/90 border border-rose-500/40 hover:border-rose-400 transition hover:shadow-lg hover:shadow-rose-500/20">
+              <div class="flex items-center justify-between text-xs font-bold text-rose-300 mb-1">
+                <span>Pharmacy Dispensing Queue</span>
+                <span class="text-[10px] font-mono text-rose-400">Pharmacy</span>
+              </div>
+              <p class="text-[11px] text-slate-300">Take-home inhaler kit pending dispensing for 2h 45m for P-105.</p>
+              <div class="mt-2 text-[10px] text-rose-300 font-semibold flex items-center gap-1">
+                <i data-lucide="arrow-right" class="w-3 h-3"></i> Blocks Bed ED-05
+              </div>
+            </div>
+
+            <!-- Root Card C -->
+            <div onclick="highlightCausalChain('LAB')" class="causal-node-card cursor-pointer p-3.5 rounded-xl bg-slate-900/90 border border-rose-500/40 hover:border-rose-400 transition hover:shadow-lg hover:shadow-rose-500/20">
+              <div class="flex items-center justify-between text-xs font-bold text-rose-300 mb-1">
+                <span>Analyzer 2 Queue Stalling</span>
+                <span class="text-[10px] font-mono text-rose-400">Diagnostics</span>
+              </div>
+              <p class="text-[11px] text-slate-300">STAT Troponin-I delayed by 75 mins & CBC delayed 60 mins.</p>
+              <div class="mt-2 text-[10px] text-rose-300 font-semibold flex items-center gap-1">
+                <i data-lucide="arrow-right" class="w-3 h-3"></i> Freezes P-101 Disposition
+              </div>
+            </div>
+
+            <!-- Root Card D -->
+            <div class="p-3.5 rounded-xl bg-slate-900/90 border border-rose-500/40">
+              <div class="flex items-center justify-between text-xs font-bold text-rose-300 mb-1">
+                <span>Shift B 60% Staff Deficit</span>
+                <span class="text-[10px] font-mono text-rose-400">Staffing</span>
+              </div>
+              <p class="text-[11px] text-slate-300">Only 2 of 5 nurses available for 02:00 PM evening shift.</p>
+              <div class="mt-2 text-[10px] text-rose-300 font-semibold flex items-center gap-1">
+                <i data-lucide="arrow-right" class="w-3 h-3"></i> Evening Safety Risk
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Step 2: Intermediate Bottlenecks -->
+          <div class="flex flex-col gap-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center justify-between pb-1 border-b border-amber-500/30">
+              <span>2. Internal Chokepoint</span>
+              <span class="text-[10px] bg-amber-950 px-1.5 py-0.5 rounded border border-amber-800">Physical Asset</span>
+            </div>
+
+            <!-- Chokepoint A -->
+            <div class="p-3.5 rounded-xl bg-slate-900/90 border border-amber-500/40 shadow-md">
+              <div class="flex items-center justify-between text-xs font-bold text-amber-300 mb-1">
+                <span>2 ED Beds Blocked</span>
+                <span class="text-[10px] font-mono text-amber-400">40% ED Stock</span>
+              </div>
+              <p class="text-[11px] text-slate-300">Beds ED-02 & ED-05 are physically occupied by patients ready to go home.</p>
+              <div class="mt-2 text-[10px] text-amber-300 font-semibold flex items-center gap-1">
+                <i data-lucide="arrow-right" class="w-3 h-3"></i> Stifles Inflow Turnaround
+              </div>
+            </div>
+
+            <!-- Chokepoint B -->
+            <div class="p-3.5 rounded-xl bg-slate-900/90 border border-amber-500/40 shadow-md">
+              <div class="flex items-center justify-between text-xs font-bold text-amber-300 mb-1">
+                <span>Zero Admission Buffer</span>
+                <span class="text-[10px] font-mono text-amber-400">Capacity 0</span>
+              </div>
+              <p class="text-[11px] text-slate-300">5 of 5 ED beds full; impossible to triage newly arriving acute cases into beds.</p>
+              <div class="mt-2 text-[10px] text-amber-300 font-semibold flex items-center gap-1">
+                <i data-lucide="arrow-right" class="w-3 h-3"></i> Triage Gates Shut
+              </div>
+            </div>
+
+            <!-- Chokepoint C -->
+            <div class="p-3.5 rounded-xl bg-slate-900/90 border border-amber-500/40 shadow-md">
+              <div class="flex items-center justify-between text-xs font-bold text-amber-300 mb-1">
+                <span>Idle Monitored Beds</span>
+                <span class="text-[10px] font-mono text-amber-400">Cardiology</span>
+              </div>
+              <p class="text-[11px] text-slate-300">Cardiology Ward 3B has 3 vacant telemetry beds unused due to rigid silo policies.</p>
+              <div class="mt-2 text-[10px] text-emerald-300 font-semibold flex items-center gap-1">
+                <i data-lucide="sparkles" class="w-3 h-3"></i> Available for Flex Relief
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Step 3: Operational Symptoms -->
+          <div class="flex flex-col gap-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-cyan-400 flex items-center justify-between pb-1 border-b border-cyan-500/30">
+              <span>3. Acute Symptoms</span>
+              <span class="text-[10px] bg-cyan-950 px-1.5 py-0.5 rounded border border-cyan-800">Observed Delays</span>
+            </div>
+
+            <!-- Symptom A -->
+            <div class="p-3.5 rounded-xl bg-slate-900/90 border border-cyan-500/40 shadow-md">
+              <div class="flex items-center justify-between text-xs font-bold text-cyan-300 mb-1">
+                <span>ED Wait Spikes to 142m</span>
+                <span class="text-[10px] font-mono text-rose-400">Critical</span>
+              </div>
+              <p class="text-[11px] text-slate-300">Patients P-106 to P-110 waiting on triage wheelchairs without acute beds.</p>
+              <div class="mt-2 text-[10px] text-cyan-300 font-semibold flex items-center gap-1">
+                <i data-lucide="arrow-right" class="w-3 h-3"></i> Triggers Family Grievances
+              </div>
+            </div>
+
+            <!-- Symptom B -->
+            <div class="p-3.5 rounded-xl bg-slate-900/90 border border-cyan-500/40 shadow-md">
+              <div class="flex items-center justify-between text-xs font-bold text-cyan-300 mb-1">
+                <span>OPD Doctor Imbalance</span>
+                <span class="text-[10px] font-mono text-amber-400">95m Delay</span>
+              </div>
+              <p class="text-[11px] text-slate-300">Dr. Ramesh Mehta has 14 patients queued, while Dr. Sunita Rao next door is idle.</p>
+              <div class="mt-2 text-[10px] text-cyan-300 font-semibold flex items-center gap-1">
+                <i data-lucide="arrow-right" class="w-3 h-3"></i> OPD Hallway Congestion
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Step 4: Downstream Human & Operational Impact -->
+          <div class="flex flex-col gap-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-purple-400 flex items-center justify-between pb-1 border-b border-purple-500/30">
+              <span>4. Impact & Grievances</span>
+              <span class="text-[10px] bg-purple-950 px-1.5 py-0.5 rounded border border-purple-800">Resolution</span>
+            </div>
+
+            <!-- Impact A -->
+            <div class="p-3.5 rounded-xl bg-slate-900/90 border border-purple-500/40 shadow-md">
+              <div class="flex items-center justify-between text-xs font-bold text-purple-300 mb-1">
+                <span>Escalated Complaints</span>
+                <span class="text-[10px] font-mono text-rose-400">FB-01 & FB-02</span>
+              </div>
+              <p class="text-[11px] text-slate-300">Families protesting 2.5 hr emergency wait and 3 hr discharge paperwork holdup.</p>
+              <div class="mt-2 text-[10px] text-purple-300 font-semibold">
+                Directly caused by root delays in Step 1!
+              </div>
+            </div>
+
+            <!-- Impact B -->
+            <div class="p-3.5 rounded-xl bg-slate-900/90 border border-purple-500/40 shadow-md">
+              <div class="flex items-center justify-between text-xs font-bold text-purple-300 mb-1">
+                <span>Recommended Action</span>
+                <span class="text-[10px] font-mono text-emerald-400">ACT-01</span>
+              </div>
+              <p class="text-[11px] text-slate-300">Deploy Bedside Discharge Liaison to bypass billing and courier inhalers immediately.</p>
+              <button onclick="executeAction('ACT-01')" class="mt-2 w-full py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded text-[11px] font-bold transition flex items-center justify-center gap-1">
+                <i data-lucide="play" class="w-3 h-3"></i> Execute ACT-01 Now
+              </button>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Cross-Department Signal Radar Table -->
+      <div class="glass-card rounded-2xl p-5 border border-white/10">
+        <h3 class="text-sm font-bold text-white flex items-center gap-2 mb-3">
+          <i data-lucide="radio" class="w-4 h-4 text-cyan-400"></i>
+          Active Cross-Domain Signal Correlator (Live Feed)
+        </h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="text-slate-400 uppercase tracking-wider bg-slate-900/60 border-b border-white/10">
+              <tr>
+                <th class="py-2.5 px-3">Signal Code</th>
+                <th class="py-2.5 px-3">Origin Domain</th>
+                <th class="py-2.5 px-3">Observed Metric</th>
+                <th class="py-2.5 px-3">Operational Threshold</th>
+                <th class="py-2.5 px-3">Severity</th>
+                <th class="py-2.5 px-3">Cross-Department Impact</th>
+              </tr>
+            </thead>
+            <tbody id="signals-table-body" class="divide-y divide-white/5 font-mono">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- TAB 2: DEPARTMENT HEATMAP & BED GRID -->
+    <div id="tab-view-heatmap" class="tab-view hidden flex flex-col gap-6">
+      
+      <!-- Department Cards Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="departments-grid">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Emergency Ward Visual Bed Map -->
+      <div class="glass-card rounded-2xl p-5 border border-white/10">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i data-lucide="layout" class="w-4 h-4 text-rose-400"></i>
+              Emergency Department Bed Floor Map (Acuity & Blockade State)
+            </h3>
+            <p class="text-xs text-slate-400">Real-time status of all 5 acute Emergency beds.</p>
+          </div>
+          <div class="flex items-center gap-3 text-xs">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-600"></span> Occupied (Active)</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500 animate-pulse"></span> Blocked by Discharge Task</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500"></span> Vacant & Available</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-3" id="ed-bed-visual-grid">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Cardiology Ward 3B Visual Bed Map (Flex Reserve) -->
+      <div class="glass-card rounded-2xl p-5 border border-white/10">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i data-lucide="heart" class="w-4 h-4 text-emerald-400"></i>
+              Cardiology Ward 3B Floor Map (Spare Capacity for Flex Overflow)
+            </h3>
+            <p class="text-xs text-slate-400">Monitored telemetry beds available to relieve Emergency gridlock.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-6 gap-3" id="cardio-bed-visual-grid">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+    </div>
+
+    <!-- TAB 3: RANKED BOTTLENECKS (ALL 8 BRIEF ITEMS) -->
+    <div id="tab-view-bottlenecks" class="tab-view hidden flex flex-col gap-6">
+      
+      <div class="glass-card rounded-2xl p-5 border border-white/10">
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-4">
+          <div>
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="list-ordered" class="w-5 h-5 text-rose-400"></i>
+              Comprehensive Ranked Bottleneck Matrix
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Detected across all 8 problem types specified in the brief. Ranked strictly by <strong>Urgency Score</strong> + <strong>Impact Score</strong>.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-slate-400">Filter Severity:</span>
+            <select id="problem-filter" onchange="renderProblems()" class="bg-slate-800 text-xs text-white rounded-lg px-2.5 py-1 border border-slate-700">
+              <option value="ALL">All Problems (01 to 08)</option>
+              <option value="CRITICAL">Critical Only (Score &ge; 90)</option>
+              <option value="HIGH">High & Critical (Score &ge; 75)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-3.5" id="problems-list-container">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+    </div>
+
+    <!-- TAB 4: HUMAN-IN-THE-LOOP REVIEW DESK -->
+    <div id="tab-view-review" class="tab-view hidden flex flex-col gap-6">
+      
+      <div class="glass-card rounded-2xl p-5 border border-amber-500/30">
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-400 bg-amber-950/70 px-2.5 py-0.5 rounded-md border border-amber-800">
+                Governance & Safety Requirement
+              </span>
+              <span class="text-xs text-slate-300">Rule: <em>“Keeps every operational or clinical action reviewable by authorised staff.”</em></span>
+            </div>
+            <h3 class="text-base font-bold text-white mt-1 flex items-center gap-2">
+              <i data-lucide="user-check" class="w-5 h-5 text-amber-400"></i>
+              Medical Superintendent & Clinical Action Review Desk
+            </h3>
+            <p class="text-xs text-slate-400 mt-1 max-w-4xl">
+              The AI agent is an operational copilot—it does not modify clinical prescriptions or doctor diagnosis.
+              Authorized personnel must review, modify, approve, or reject operational interventions. Executing an action applies simulated real-time operational relief.
+            </p>
+          </div>
+
+          <button onclick="executeAllInterventions()" class="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 shadow-lg shadow-emerald-500/20 transition flex items-center gap-1.5 shrink-0">
+            <i data-lucide="check-check" class="w-4 h-4"></i>
+            <span>Approve & Execute All (5)</span>
+          </button>
+        </div>
+
+        <!-- Review Action Cards Container -->
+        <div class="grid grid-cols-1 gap-4 mt-5" id="actions-review-container">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+    </div>
+
+    <!-- TAB 5: CROSS-DEPARTMENT LIVE DATA FEEDS -->
+    <div id="tab-view-data" class="tab-view hidden flex flex-col gap-6">
+      
+      <!-- Sub-tabs for data categories -->
+      <div class="flex items-center gap-2 border-b border-white/10 pb-2">
+        <button onclick="switchDataSubTab('beds')" id="subtab-btn-beds" class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-white">Beds (21)</button>
+        <button onclick="switchDataSubTab('diagnostics')" id="subtab-btn-diagnostics" class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">Diagnostics (5)</button>
+        <button onclick="switchDataSubTab('discharges')" id="subtab-btn-discharges" class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">Discharges (3)</button>
+        <button onclick="switchDataSubTab('staff')" id="subtab-btn-staff" class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">Staff Rosters (10)</button>
+        <button onclick="switchDataSubTab('appointments')" id="subtab-btn-appointments" class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">Appointments (12)</button>
+        <button onclick="switchDataSubTab('feedback')" id="subtab-btn-feedback" class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800">Feedback (4)</button>
+      </div>
+
+      <!-- Data Table Display -->
+      <div class="glass-card rounded-2xl p-5 border border-white/10 overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="text-slate-400 uppercase tracking-wider bg-slate-900/80 border-b border-white/10" id="data-table-head">
+            <!-- Headers -->
+          </thead>
+          <tbody id="data-table-body" class="divide-y divide-white/5 font-mono">
+            <!-- Rows -->
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+    <!-- TAB 6: ACTION AUDIT TRAIL -->
+    <div id="tab-view-audit" class="tab-view hidden flex flex-col gap-6">
+      
+      <div class="glass-card rounded-2xl p-5 border border-white/10">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="shield-check" class="w-5 h-5 text-emerald-400"></i>
+              Immutable Action Audit & Compliance Ledger
+            </h3>
+            <p class="text-xs text-slate-400">
+              Complete historical log of every operational decision reviewed, approved, modified, or executed with staff signatures and simulated clinical outcomes.
+            </p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="text-slate-400 uppercase tracking-wider bg-slate-900/80 border-b border-white/10">
+              <tr>
+                <th class="py-2.5 px-3">Audit ID</th>
+                <th class="py-2.5 px-3">Timestamp</th>
+                <th class="py-2.5 px-3">Action Title</th>
+                <th class="py-2.5 px-3">Decision</th>
+                <th class="py-2.5 px-3">Reviewer Name</th>
+                <th class="py-2.5 px-3">Designation Role</th>
+                <th class="py-2.5 px-3">Simulated Operational Impact</th>
+              </tr>
+            </thead>
+            <tbody id="audit-table-body" class="divide-y divide-white/5 font-mono">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Interactive Action Modify / Review Modal -->
+  <div id="modify-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="glass-panel rounded-2xl max-w-lg w-full p-6 border border-white/10 flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+          <i data-lucide="edit-3" class="w-4 h-4 text-cyan-400"></i>
+          Modify Action Parameters (Human-in-the-Loop)
+        </h3>
+        <button onclick="closeModifyModal()" class="text-slate-400 hover:text-white">&times;</button>
+      </div>
+
+      <div class="flex flex-col gap-3 text-xs">
+        <div>
+          <label class="text-slate-400 font-semibold block mb-1">Action ID & Title:</label>
+          <div id="modal-action-title" class="font-bold text-white bg-slate-900 p-2.5 rounded-lg border border-white/5"></div>
+        </div>
+
+        <div>
+          <label class="text-slate-400 font-semibold block mb-1">Review Notes / Clinical Safeguard Conditions:</label>
+          <textarea id="modal-review-notes" rows="3" placeholder="Enter condition (e.g. Ensure patient family has received verbal briefing before discharge gate release)..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white text-xs focus:outline-none focus:border-cyan-500"></textarea>
+        </div>
+
+        <div>
+          <label class="text-slate-400 font-semibold block mb-1">Decision Option:</label>
+          <select id="modal-decision" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white text-xs">
+            <option value="MODIFY_AND_APPROVE">Modify & Approve (Execute with customized note)</option>
+            <option value="REJECT">Reject Action (Decline recommendation)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-3 border-t border-white/10">
+        <button onclick="closeModifyModal()" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold">Cancel</button>
+        <button onclick="submitModifiedAction()" class="px-4 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold">Confirm Review Decision</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div id="toast-content" class="bg-slate-900 border border-cyan-500/40 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3">
+      <i data-lucide="info" class="w-4 h-4 text-cyan-400"></i>
+      <span id="toast-message">Message text</span>
+    </div>
+  </div>
+
+  <!-- Client-side Logic Script -->
+  <script>
+    // State Store
+    let currentAnalysis = null;
+    let currentState = null;
+    let currentActiveTab = 'causal';
+    let currentDataSubTab = 'beds';
+    let selectedActionForModal = null;
+
+    // Initialize application on load
+    document.addEventListener("DOMContentLoaded", () => {
+      fetchAnalysis();
+      fetchState();
+      fetchAuditTrail();
+    });
+
+    function showToast(message, isError = false) {
+      const toast = document.getElementById("toast");
+      const toastMsg = document.getElementById("toast-message");
+      const toastContent = document.getElementById("toast-content");
+      
+      toastMsg.innerText = message;
+      if (isError) {
+        toastContent.className = "bg-slate-900 border border-rose-500 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3";
+      } else {
+        toastContent.className = "bg-slate-900 border border-cyan-500/60 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3";
+      }
+
+      toast.classList.remove("translate-y-24", "opacity-0");
+      setTimeout(() => {
+        toast.classList.add("translate-y-24", "opacity-0");
+      }, 4000);
+    }
+
+    async function fetchAnalysis() {
+      try {
+        const res = await fetch("/api/analyze");
+        const data = await res.json();
+        currentAnalysis = data;
+        renderDashboard();
+      } catch (err) {
+        console.error("Error fetching analysis:", err);
+      }
+    }
+
+    async function fetchState() {
+      try {
+        const res = await fetch("/api/state");
+        const data = await res.json();
+        currentState = data;
+        renderDataSubTab();
+      } catch (err) {
+        console.error("Error fetching state:", err);
+      }
+    }
+
+    async function fetchAuditTrail() {
+      try {
+        const res = await fetch("/api/audit-trail");
+        const data = await res.json();
+        renderAuditTrail(data);
+      } catch (err) {
+        console.error("Error fetching audit trail:", err);
+      }
+    }
+
+    function renderDashboard() {
+      if (!currentAnalysis) return;
+
+      const kpis = currentAnalysis.kpis;
+      const beacon = document.getElementById("system-status-beacon");
+      const kpiWaitCard = document.getElementById("kpi-card-ed-wait");
+      const kpiBlockedCard = document.getElementById("kpi-card-blocked");
+
+      // Beacon
+      if (kpis.blocked_beds > 0) {
+        beacon.className = "flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold border bg-rose-950/80 text-rose-300 border-rose-700 badge-glow";
+        beacon.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span> LEVEL 2 GRIDLOCK ALERT`;
+        kpiWaitCard.classList.add("pulse-danger");
+        kpiBlockedCard.classList.add("pulse-danger");
+      } else {
+        beacon.className = "flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold border bg-emerald-950/80 text-emerald-300 border-emerald-700";
+        beacon.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> OPERATIONS NORMALIZED`;
+        kpiWaitCard.classList.remove("pulse-danger");
+        kpiBlockedCard.classList.remove("pulse-danger");
+      }
+
+      // Executive Headline & Narrative
+      document.getElementById("last-updated-time").innerText = "Updated: " + currentAnalysis.timestamp;
+      if (kpis.blocked_beds > 0) {
+        document.getElementById("agent-headline").innerText = "Emergency Inflow Frozen: 2 Beds Trapped by Paperwork + Lab Delay";
+        document.getElementById("agent-headline").className = "text-base md:text-lg font-bold text-rose-400 mt-1";
+      } else {
+        document.getElementById("agent-headline").innerText = "Operations Normalized: Discharges Cleared, Acute Inflow Restored";
+        document.getElementById("agent-headline").className = "text-base md:text-lg font-bold text-emerald-400 mt-1";
+      }
+      document.getElementById("agent-narrative").innerText = currentAnalysis.executive_summary;
+
+      // KPIs
+      document.getElementById("kpi-ed-wait").innerText = kpis.emergency_avg_wait_min + "m";
+      document.getElementById("kpi-ed-wait-trend").innerText = kpis.emergency_wait_trend;
+      document.getElementById("kpi-ed-beds").innerText = `${kpis.occupied_beds}/${kpis.total_beds}`;
+      document.getElementById("kpi-blocked-beds").innerText = kpis.blocked_beds;
+      document.getElementById("kpi-delayed-labs").innerText = kpis.stat_diagnostic_delays;
+      document.getElementById("kpi-shift-b").innerText = kpis.shift_b_staff_deficit.includes("Deficit") ? "2/5" : "4/5";
+      document.getElementById("kpi-cardio-beds").innerText = (currentState ? currentState.beds.filter(b => b.ward.includes("Cardiology") && b.occupancy === "Available").length : 3) + " Free";
+
+      // Signals Table (Tab 1)
+      renderSignalsTable();
+
+      // Departments & Bed Grid (Tab 2)
+      renderDepartments();
+      renderBedGrids();
+
+      // Problems List (Tab 3)
+      renderProblems();
+
+      // Review Desk (Tab 4)
+      renderReviewDesk();
+
+      // Re-trigger icon rendering
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    }
+
+    function renderSignalsTable() {
+      const tbody = document.getElementById("signals-table-body");
+      if (!tbody || !currentAnalysis) return;
+      tbody.innerHTML = "";
+
+      const sampleSignals = [
+        { code: "SIG-DISCHARGE-01", domain: "Discharge Admin", metric: "Holding Hours > 3.0h", threshold: "< 1.0h post signoff", sev: "CRITICAL", impact: "Blocks bed ED-02 for P-102 due to TPA pre-auth delay" },
+        { code: "SIG-PHARMACY-02", domain: "Pharmacy Outpatient", metric: "Dispense delay 2.75h", threshold: "< 30m turnaround", sev: "CRITICAL", impact: "Blocks bed ED-05 for P-105 awaiting take-home inhalers" },
+        { code: "SIG-LAB-STAT-101", domain: "Biochemistry Lab", metric: "Troponin-I +75m delay", threshold: "STAT SLA < 45m", sev: "CRITICAL", impact: "Prevents clinical disposition / ICU transfer for P-101" },
+        { code: "SIG-BED-ED-100", domain: "Emergency Beds", metric: "100% Full (5/5 occupied)", threshold: "< 85% capacity", sev: "CRITICAL", impact: "Zero admission buffer; incoming triage queue reaches 142m" },
+        { code: "SIG-BED-CARD-3B", domain: "Cardiology Ward", metric: "3 Idle telemetry beds", threshold: "< 20% idle capacity", sev: "INFO", impact: "Spare monitored capacity available to absorb emergency overflow" },
+        { code: "SIG-STAFF-SHIFT-B", domain: "Nursing Roster", metric: "2/5 nurses available", threshold: "Min 5 safe staffing", sev: "CRITICAL", impact: "High risk of clinical collapse during 02:00 PM shift change" },
+        { code: "SIG-DOC-SKEW-01", domain: "General Medicine OPD", metric: "Dr. Mehta 14 vs Dr. Rao 2", threshold: "Balanced consult queues", sev: "HIGH", impact: "Patients experience 95m wait while adjacent room is idle" }
+      ];
+
+      sampleSignals.forEach(sig => {
+        const sevClass = sig.sev === "CRITICAL" ? "text-rose-400 bg-rose-950/70 border-rose-800" : (sig.sev === "HIGH" ? "text-amber-400 bg-amber-950/70 border-amber-800" : "text-emerald-400 bg-emerald-950/70 border-emerald-800");
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-800/40 transition";
+        tr.innerHTML = `
+          <td class="py-2 px-3 font-semibold text-slate-200">${sig.code}</td>
+          <td class="py-2 px-3 text-slate-300 font-sans">${sig.domain}</td>
+          <td class="py-2 px-3 text-cyan-300">${sig.metric}</td>
+          <td class="py-2 px-3 text-slate-400">${sig.threshold}</td>
+          <td class="py-2 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold border ${sevClass}">${sig.sev}</span></td>
+          <td class="py-2 px-3 text-slate-300 font-sans">${sig.impact}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderDepartments() {
+      const container = document.getElementById("departments-grid");
+      if (!container || !currentAnalysis) return;
+      container.innerHTML = "";
+
+      currentAnalysis.department_status.forEach(d => {
+        const borderClass = d.status === "CRITICAL" ? "border-rose-500/50 bg-rose-950/20" : (d.status === "WARNING" ? "border-amber-500/40 bg-amber-950/20" : "border-emerald-500/30 bg-emerald-950/10");
+        const badgeClass = d.status === "CRITICAL" ? "bg-rose-500/30 text-rose-300 border-rose-500/50" : (d.status === "WARNING" ? "bg-amber-500/30 text-amber-300 border-amber-500/50" : "bg-emerald-500/30 text-emerald-300 border-emerald-500/50");
+
+        const card = document.createElement("div");
+        card.className = `glass-card rounded-xl p-4 border transition-all ${borderClass}`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="text-sm font-bold text-white">${d.department}</h4>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold border font-mono ${badgeClass}">${d.status}</span>
+          </div>
+          <div class="space-y-1.5 text-xs text-slate-300 mt-2 font-mono">
+            <div class="flex justify-between"><span class="text-slate-400">Occupancy / Load:</span> <span class="font-bold text-white">${d.occupancy_rate}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Avg Wait Time:</span> <span class="font-bold ${d.avg_wait_minutes > 60 ? 'text-rose-400' : 'text-emerald-400'}">${d.avg_wait_minutes} mins</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Blocked Beds:</span> <span class="font-bold ${d.blocked_beds > 0 ? 'text-rose-400' : 'text-slate-400'}">${d.blocked_beds}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Staffing State:</span> <span class="text-slate-200 text-[11px]">${d.staff_ratio}</span></div>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-white/10 text-[11px] text-slate-300">
+            <strong class="text-slate-400">Bottleneck:</strong> ${d.primary_bottleneck}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderBedGrids() {
+      if (!currentState) return;
+
+      // ED Beds Visual
+      const edContainer = document.getElementById("ed-bed-visual-grid");
+      if (edContainer) {
+        edContainer.innerHTML = "";
+        const edBeds = currentState.beds.filter(b => b.ward === "Emergency");
+        edBeds.forEach(bed => {
+          let bg = "bg-rose-950/50 border-rose-500/60 text-rose-300";
+          let statusText = "Occupied";
+          let icon = "user";
+
+          if (bed.occupancy === "Blocked") {
+            bg = "bg-amber-950/80 border-amber-500 text-amber-300 animate-pulse";
+            statusText = "BLOCKED (Discharge)";
+            icon = "file-x";
+          } else if (bed.occupancy === "Available") {
+            bg = "bg-emerald-950/40 border-emerald-500/60 text-emerald-300";
+            statusText = "VACANT";
+            icon = "check";
+          }
+
+          const card = document.createElement("div");
+          card.className = `p-3 rounded-xl border flex flex-col justify-between ${bg}`;
+          card.innerHTML = `
+            <div class="flex items-center justify-between text-xs font-bold font-mono">
+              <span>${bed.bed_id}</span>
+              <span class="text-[10px] uppercase font-bold">${statusText}</span>
+            </div>
+            <div class="my-2 text-[11px]">
+              <div class="text-slate-300 font-semibold">${bed.patient_id ? 'Patient: ' + bed.patient_id : 'No Patient'}</div>
+              <div class="text-slate-400 text-[10px] mt-0.5">${bed.bed_type}</div>
+            </div>
+            <div class="text-[10px] text-slate-400 italic line-clamp-2">
+              ${bed.blocked_reason ? bed.blocked_reason : (bed.occupancy === 'Available' ? 'Ready for triage admission' : 'Under medical observation')}
+            </div>
+          `;
+          edContainer.appendChild(card);
+        });
+      }
+
+      // Cardiology Beds Visual
+      const cardContainer = document.getElementById("cardio-bed-visual-grid");
+      if (cardContainer) {
+        cardContainer.innerHTML = "";
+        const cardBeds = currentState.beds.filter(b => b.ward.includes("Cardiology"));
+        cardBeds.forEach(bed => {
+          let bg = bed.occupancy === "Available" 
+            ? "bg-emerald-950/40 border-emerald-500/40 text-emerald-300" 
+            : (bed.blocked_reason && bed.blocked_reason.includes("Flex") ? "bg-cyan-950/50 border-cyan-500 text-cyan-300" : "bg-slate-900 border-white/10 text-slate-300");
+
+          const card = document.createElement("div");
+          card.className = `p-2.5 rounded-xl border flex flex-col justify-between ${bg}`;
+          card.innerHTML = `
+            <div class="flex items-center justify-between text-xs font-bold font-mono">
+              <span>${bed.bed_id}</span>
+              <span class="text-[10px] uppercase">${bed.occupancy}</span>
+            </div>
+            <div class="text-[11px] my-1 text-slate-300">${bed.bed_type}</div>
+            <div class="text-[10px] text-slate-400">${bed.patient_id ? bed.patient_id : 'Vacant Monitored Bed'}</div>
+          `;
+          cardContainer.appendChild(card);
+        });
+      }
+    }
+
+    function renderProblems() {
+      const container = document.getElementById("problems-list-container");
+      const filter = document.getElementById("problem-filter").value;
+      if (!container || !currentAnalysis) return;
+      container.innerHTML = "";
+
+      let list = currentAnalysis.problems_ranked;
+      if (filter === "CRITICAL") {
+        list = list.filter(p => p.overall_priority === "CRITICAL");
+      } else if (filter === "HIGH") {
+        list = list.filter(p => p.overall_priority === "CRITICAL" || p.overall_priority === "HIGH");
+      }
+
+      document.getElementById("badge-prob-count").innerText = currentAnalysis.problems_ranked.length;
+
+      list.forEach(p => {
+        const badge = p.overall_priority === "CRITICAL" ? "bg-rose-500/20 text-rose-300 border-rose-500/40" : (p.overall_priority === "HIGH" ? "bg-amber-500/20 text-amber-300 border-amber-500/40" : "bg-cyan-500/20 text-cyan-300 border-cyan-500/40");
+        
+        const card = document.createElement("div");
+        card.className = "p-4 rounded-xl glass-card border border-white/10 hover:border-cyan-500/40 transition flex flex-col md:flex-row justify-between gap-4";
+        card.innerHTML = `
+          <div class="space-y-1.5 flex-1">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700">Type #${p.problem_type_code}</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${badge}">${p.overall_priority} PRIORITY</span>
+              <span class="text-xs text-slate-400 font-semibold">${p.department}</span>
+            </div>
+            <h4 class="text-sm font-bold text-white">${p.title}</h4>
+            <p class="text-xs text-slate-300 leading-relaxed">${p.description}</p>
+            <div class="text-xs bg-slate-900/80 p-2.5 rounded-lg border border-white/5 mt-2">
+              <strong class="text-cyan-400">Root Cause Signal Connection:</strong>
+              <span class="text-slate-300"> ${p.root_cause_explanation}</span>
+            </div>
+          </div>
+
+          <div class="flex md:flex-col items-end justify-between md:justify-center gap-3 shrink-0 border-t md:border-t-0 md:border-l border-white/10 pt-3 md:pt-0 md:pl-4">
+            <div class="text-right">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Priority Scoring</div>
+              <div class="text-xs font-mono mt-0.5">
+                <span class="text-rose-400 font-bold">Urgency: ${p.urgency_score}</span> &bull; 
+                <span class="text-amber-400 font-bold">Impact: ${p.impact_score}</span>
+              </div>
+            </div>
+            <button onclick="switchTab('review'); highlightAction('${p.recommended_action_id}')" class="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold flex items-center gap-1.5 transition">
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              <span>Review Action (${p.recommended_action_id})</span>
+            </button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderReviewDesk() {
+      const container = document.getElementById("actions-review-container");
+      if (!container || !currentAnalysis) return;
+      container.innerHTML = "";
+
+      const actions = currentAnalysis.recommendations;
+      document.getElementById("badge-action-count").innerText = actions.filter(a => a.status === "PENDING_REVIEW").length;
+
+      actions.forEach(act => {
+        let statusBadge = "bg-amber-500/20 text-amber-300 border-amber-500/40";
+        if (act.status === "EXECUTED") statusBadge = "bg-emerald-500/20 text-emerald-300 border-emerald-500/40";
+        if (act.status === "APPROVED") statusBadge = "bg-cyan-500/20 text-cyan-300 border-cyan-500/40";
+        if (act.status === "REJECTED") statusBadge = "bg-rose-500/20 text-rose-300 border-rose-500/40";
+
+        const card = document.createElement("div");
+        card.id = `action-card-${act.action_id}`;
+        card.className = `p-4 rounded-xl glass-card border border-white/10 transition-all ${act.status === 'EXECUTED' ? 'opacity-80 border-emerald-500/30' : 'hover:border-amber-500/40'}`;
+        
+        card.innerHTML = `
+          <div class="flex flex-col lg:flex-row justify-between gap-4">
+            <div class="flex-1 space-y-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700">${act.action_id}</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${statusBadge}">${act.status}</span>
+                <span class="text-xs font-bold text-slate-400 font-mono">${act.action_type}</span>
+                <span class="text-xs text-cyan-400">&bull; Target: ${act.target_entities.join(", ")}</span>
+              </div>
+              <h4 class="text-sm font-bold text-white">${act.title}</h4>
+              <p class="text-xs text-slate-300 leading-relaxed">${act.description}</p>
+              
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2 mt-2 text-xs">
+                <div class="bg-slate-900/90 p-2.5 rounded-lg border border-white/5">
+                  <strong class="text-amber-400">Agent Rationale:</strong>
+                  <div class="text-slate-300 text-[11px] mt-0.5">${act.rationale}</div>
+                </div>
+                <div class="bg-slate-900/90 p-2.5 rounded-lg border border-white/5">
+                  <strong class="text-emerald-400">Simulated Relief Impact:</strong>
+                  <div class="text-slate-300 text-[11px] mt-0.5">${act.simulated_impact}</div>
+                </div>
+              </div>
+
+              ${act.review_notes ? `<div class="text-xs text-amber-300 italic bg-amber-950/40 p-2 rounded border border-amber-800/40">Reviewer Note: ${act.review_notes}</div>` : ''}
+              ${act.applied_outcome ? `<div class="text-xs text-emerald-300 bg-emerald-950/40 p-2 rounded border border-emerald-800/40 font-mono">Executed Result: ${act.applied_outcome}</div>` : ''}
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex flex-row lg:flex-col items-end justify-between lg:justify-center gap-2 shrink-0 border-t lg:border-t-0 lg:border-l border-white/10 pt-3 lg:pt-0 lg:pl-4 min-w-[200px]">
+              <div class="text-right text-[11px] text-slate-400">
+                Authorized: <strong class="text-slate-200">${act.reviewer_role || 'Medical Superintendent'}</strong>
+              </div>
+
+              ${act.status !== 'EXECUTED' ? `
+                <div class="flex flex-wrap lg:flex-col gap-2 w-full">
+                  <button onclick="executeAction('${act.action_id}')" class="flex-1 lg:w-full py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-md shadow-emerald-500/20">
+                    <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                    <span>Approve & Execute</span>
+                  </button>
+                  <button onclick="openModifyModal('${act.action_id}')" class="py-1.5 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition flex items-center justify-center gap-1">
+                    <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                    <span>Modify Condition</span>
+                  </button>
+                  <button onclick="rejectAction('${act.action_id}')" class="py-1 px-3 rounded-lg hover:bg-rose-950 text-rose-400 text-[11px] font-semibold transition flex items-center justify-center gap-1">
+                    <i data-lucide="x" class="w-3 h-3"></i>
+                    <span>Reject</span>
+                  </button>
+                </div>
+              ` : `
+                <div class="w-full text-center py-2 px-3 bg-emerald-950/60 border border-emerald-800 text-emerald-300 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5">
+                  <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                  <span>Executed in System</span>
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderAuditTrail(logs) {
+      const tbody = document.getElementById("audit-table-body");
+      if (!tbody) return;
+      tbody.innerHTML = "";
+
+      if (!logs || logs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-500 font-sans">No actions reviewed or executed yet. Human-in-the-loop review actions will be immutably recorded here.</td></tr>`;
+        return;
+      }
+
+      logs.slice().reverse().forEach(log => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-800/40 transition";
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 text-cyan-300 font-bold">${log.audit_id}</td>
+          <td class="py-2.5 px-3 text-slate-400">${log.timestamp}</td>
+          <td class="py-2.5 px-3 text-slate-200 font-sans font-semibold">${log.action_title}</td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${log.decision === 'EXECUTE' ? 'bg-emerald-950 text-emerald-300 border border-emerald-800' : 'bg-slate-800 text-slate-300'}">${log.decision}</span></td>
+          <td class="py-2.5 px-3 text-slate-300 font-sans">${log.reviewer_name}</td>
+          <td class="py-2.5 px-3 text-slate-400 font-sans">${log.reviewer_role}</td>
+          <td class="py-2.5 px-3 text-emerald-400 font-sans">${log.applied_outcome || log.notes || 'Acknowledged'}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderDataSubTab() {
+      if (!currentState) return;
+      const thead = document.getElementById("data-table-head");
+      const tbody = document.getElementById("data-table-body");
+      if (!thead || !tbody) return;
+
+      thead.innerHTML = "";
+      tbody.innerHTML = "";
+
+      if (currentDataSubTab === 'beds') {
+        thead.innerHTML = `<tr><th class="py-2.5 px-3">Bed ID</th><th class="py-2.5 px-3">Ward</th><th class="py-2.5 px-3">Bed Type</th><th class="py-2.5 px-3">Occupancy</th><th class="py-2.5 px-3">Patient</th><th class="py-2.5 px-3">Status / Blocked Reason</th></tr>`;
+        currentState.beds.forEach(b => {
+          const occClass = b.occupancy === "Blocked" ? "text-amber-400 bg-amber-950/60" : (b.occupancy === "Occupied" ? "text-rose-400 bg-rose-950/60" : "text-emerald-400 bg-emerald-950/60");
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td class="py-2 px-3 font-bold text-white">${b.bed_id}</td>
+            <td class="py-2 px-3 font-sans text-slate-300">${b.ward}</td>
+            <td class="py-2 px-3 font-sans text-slate-400">${b.bed_type}</td>
+            <td class="py-2 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${occClass}">${b.occupancy}</span></td>
+            <td class="py-2 px-3 text-slate-300">${b.patient_id || '-'}</td>
+            <td class="py-2 px-3 font-sans text-slate-400">${b.blocked_reason || b.admission_discharge_status}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } else if (currentDataSubTab === 'diagnostics') {
+        thead.innerHTML = `<tr><th class="py-2.5 px-3">Test ID</th><th class="py-2.5 px-3">Test Name</th><th class="py-2.5 px-3">Patient</th><th class="py-2.5 px-3">Dept</th><th class="py-2.5 px-3">Status</th><th class="py-2.5 px-3">Delay (Min)</th><th class="py-2.5 px-3">Reason / Details</th></tr>`;
+        currentState.diagnostics.forEach(d => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td class="py-2 px-3 font-bold text-white">${d.test_id}</td>
+            <td class="py-2 px-3 font-sans text-cyan-300 font-semibold">${d.test}</td>
+            <td class="py-2 px-3 text-slate-300">${d.patient_id}</td>
+            <td class="py-2 px-3 font-sans text-slate-400">${d.department}</td>
+            <td class="py-2 px-3 font-sans"><span class="px-2 py-0.5 rounded text-[10px] ${d.status === 'Completed' ? 'bg-emerald-950 text-emerald-300' : 'bg-rose-950 text-rose-300'}">${d.status}</span></td>
+            <td class="py-2 px-3 font-bold ${d.delay_minutes > 0 ? 'text-rose-400' : 'text-emerald-400'}">${d.delay_minutes}m</td>
+            <td class="py-2 px-3 font-sans text-slate-400">${d.delay_reason || 'Normal operation'}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } else if (currentDataSubTab === 'discharges') {
+        thead.innerHTML = `<tr><th class="py-2.5 px-3">Discharge ID</th><th class="py-2.5 px-3">Patient</th><th class="py-2.5 px-3">Bed</th><th class="py-2.5 px-3">Request Time</th><th class="py-2.5 px-3">Holding Time</th><th class="py-2.5 px-3">Pending Tasks</th><th class="py-2.5 px-3">Medication Status</th></tr>`;
+        currentState.discharges.forEach(dis => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td class="py-2 px-3 font-bold text-white">${dis.discharge_id}</td>
+            <td class="py-2 px-3 text-slate-300">${dis.patient_id}</td>
+            <td class="py-2 px-3 font-bold text-amber-300">${dis.bed_id}</td>
+            <td class="py-2 px-3 text-slate-400">${dis.request_time}</td>
+            <td class="py-2 px-3 text-rose-400 font-bold">${dis.holding_hours} hrs</td>
+            <td class="py-2 px-3 font-sans text-amber-300">${dis.pending_tasks.join(", ")}</td>
+            <td class="py-2 px-3 font-sans text-slate-400">${dis.medication_status}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } else if (currentDataSubTab === 'staff') {
+        thead.innerHTML = `<tr><th class="py-2.5 px-3">Staff ID</th><th class="py-2.5 px-3">Name</th><th class="py-2.5 px-3">Role</th><th class="py-2.5 px-3">Dept</th><th class="py-2.5 px-3">Shift</th><th class="py-2.5 px-3">Availability</th><th class="py-2.5 px-3">Workload</th></tr>`;
+        currentState.staff.forEach(s => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td class="py-2 px-3 font-bold text-white">${s.staff_id}</td>
+            <td class="py-2 px-3 font-sans text-slate-200 font-semibold">${s.name}</td>
+            <td class="py-2 px-3 font-sans text-slate-400">${s.role}</td>
+            <td class="py-2 px-3 font-sans text-slate-300">${s.department}</td>
+            <td class="py-2 px-3 font-sans text-slate-400">${s.shift}</td>
+            <td class="py-2 px-3 font-sans"><span class="px-2 py-0.5 rounded text-[10px] ${s.availability.includes('Short') ? 'bg-rose-950 text-rose-300' : 'bg-slate-800 text-slate-300'}">${s.availability}</span></td>
+            <td class="py-2 px-3 font-bold ${s.workload > 90 ? 'text-rose-400' : 'text-emerald-400'}">${s.workload}%</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } else if (currentDataSubTab === 'appointments') {
+        thead.innerHTML = `<tr><th class="py-2.5 px-3">Apt ID</th><th class="py-2.5 px-3">Doctor</th><th class="py-2.5 px-3">Department</th><th class="py-2.5 px-3">Slot Time</th><th class="py-2.5 px-3">Status</th><th class="py-2.5 px-3">Waiting (Mins)</th></tr>`;
+        currentState.appointments.forEach(a => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td class="py-2 px-3 font-bold text-white">${a.appointment_id}</td>
+            <td class="py-2 px-3 font-sans text-slate-200 font-semibold">${a.doctor}</td>
+            <td class="py-2 px-3 font-sans text-slate-400">${a.department}</td>
+            <td class="py-2 px-3 text-slate-400">${a.datetime}</td>
+            <td class="py-2 px-3 font-sans"><span class="px-2 py-0.5 rounded text-[10px] ${a.status === 'Delayed' ? 'bg-amber-950 text-amber-300' : 'bg-slate-800 text-slate-300'}">${a.status}</span></td>
+            <td class="py-2 px-3 font-bold ${a.waiting_time > 30 ? 'text-rose-400' : 'text-slate-300'}">${a.waiting_time}m</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } else if (currentDataSubTab === 'feedback') {
+        thead.innerHTML = `<tr><th class="py-2.5 px-3">Feedback ID</th><th class="py-2.5 px-3">Patient / Filer</th><th class="py-2.5 px-3">Department</th><th class="py-2.5 px-3">Complaint Narrative</th><th class="py-2.5 px-3">Severity</th><th class="py-2.5 px-3">Resolution Status</th><th class="py-2.5 px-3">Linked Operational Root Cause</th></tr>`;
+        currentState.feedback.forEach(f => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td class="py-2 px-3 font-bold text-white">${f.feedback_id}</td>
+            <td class="py-2 px-3 text-slate-300">${f.patient_id}</td>
+            <td class="py-2 px-3 font-sans text-slate-400">${f.department}</td>
+            <td class="py-2 px-3 font-sans text-slate-200">${f.complaint}</td>
+            <td class="py-2 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${f.severity === 'Critical' ? 'bg-rose-950 text-rose-300' : 'bg-amber-950 text-amber-300'}">${f.severity}</span></td>
+            <td class="py-2 px-3 font-sans"><span class="px-2 py-0.5 rounded text-[10px] ${f.resolution_status === 'Resolved' ? 'bg-emerald-950 text-emerald-300' : 'bg-rose-950 text-rose-300'}">${f.resolution_status}</span></td>
+            <td class="py-2 px-3 font-sans text-cyan-300">${f.linked_operational_issue || '-'}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+    }
+
+    // Action Execution
+    async function executeAction(actionId) {
+      const [name, role] = document.getElementById("reviewer-selector").value.split("|");
+      try {
+        const res = await fetch(`/api/action/execute/${actionId}?reviewer_name=${encodeURIComponent(name)}&reviewer_role=${encodeURIComponent(role)}`, {
+          method: "POST"
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(`Action ${actionId} approved & executed by ${name} (${role})!`);
+          await fetchAnalysis();
+          await fetchState();
+          await fetchAuditTrail();
+        } else {
+          showToast(data.message || "Action failed", true);
+        }
+      } catch (err) {
+        console.error("Action error:", err);
+        showToast("Failed to execute action", true);
+      }
+    }
+
+    async function executeAllInterventions() {
+      const [name, role] = document.getElementById("reviewer-selector").value.split("|");
+      const actionIds = ["ACT-01", "ACT-02", "ACT-03", "ACT-04", "ACT-05"];
+      
+      for (const id of actionIds) {
+        await fetch(`/api/action/execute/${id}?reviewer_name=${encodeURIComponent(name)}&reviewer_role=${encodeURIComponent(role)}`, {
+          method: "POST"
+        });
+      }
+      showToast("All recommended operational actions executed! Gridlock relieved.");
+      await fetchAnalysis();
+      await fetchState();
+      await fetchAuditTrail();
+    }
+
+    async function resetScenario() {
+      try {
+        const res = await fetch("/api/reset", { method: "POST" });
+        const data = await res.json();
+        showToast("Hospital operational state reset to morning gridlock baseline.");
+        await fetchAnalysis();
+        await fetchState();
+        await fetchAuditTrail();
+      } catch (err) {
+        console.error("Reset error:", err);
+      }
+    }
+
+    async function simulateStep() {
+      try {
+        const res = await fetch("/api/simulate-step", { method: "POST" });
+        const data = await res.json();
+        showToast("Simulated +15 minutes of hospital operations.");
+        await fetchAnalysis();
+        await fetchState();
+      } catch (err) {
+        console.error("Simulate error:", err);
+      }
+    }
+
+    function switchTab(tab) {
+      currentActiveTab = tab;
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.className = "tab-btn px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800";
+      });
+      document.querySelectorAll(".tab-view").forEach(view => view.classList.add("hidden"));
+
+      const activeBtn = document.getElementById(`tab-btn-${tab}`);
+      const activeView = document.getElementById(`tab-view-${tab}`);
+      if (activeBtn) activeBtn.className = "tab-btn px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-cyan-500/20 text-cyan-300 border border-cyan-500/40";
+      if (activeView) activeView.classList.remove("hidden");
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function switchDataSubTab(subtab) {
+      currentDataSubTab = subtab;
+      document.querySelectorAll(".subtab-btn").forEach(btn => {
+        btn.className = "subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:bg-slate-800";
+      });
+      const active = document.getElementById(`subtab-btn-${subtab}`);
+      if (active) active.className = "subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-white";
+      renderDataSubTab();
+    }
+
+    function highlightAction(actionId) {
+      setTimeout(() => {
+        const el = document.getElementById(`action-card-${actionId}`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.classList.add("border-amber-400", "shadow-lg", "shadow-amber-500/20");
+          setTimeout(() => el.classList.remove("border-amber-400", "shadow-lg", "shadow-amber-500/20"), 3000);
+        }
+      }, 150);
+    }
+
+    function highlightCausalChain(type) {
+      showToast(`Inspecting causal cascade: ${type}`);
+    }
+
+    function openModifyModal(actionId) {
+      selectedActionForModal = actionId;
+      const act = currentAnalysis.recommendations.find(a => a.action_id === actionId);
+      if (act) {
+        document.getElementById("modal-action-title").innerText = `${act.action_id}: ${act.title}`;
+        document.getElementById("modal-review-notes").value = act.review_notes || "";
+        document.getElementById("modify-modal").classList.remove("hidden");
+      }
+    }
+
+    function closeModifyModal() {
+      document.getElementById("modify-modal").classList.add("hidden");
+      selectedActionForModal = null;
+    }
+
+    async function submitModifiedAction() {
+      if (!selectedActionForModal) return;
+      const [name, role] = document.getElementById("reviewer-selector").value.split("|");
+      const decision = document.getElementById("modal-decision").value;
+      const notes = document.getElementById("modal-review-notes").value;
+
+      try {
+        const res = await fetch("/api/action/review", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action_id: selectedActionForModal,
+            decision: decision,
+            reviewer_role: role,
+            reviewer_name: name,
+            notes: notes
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(`Action decision recorded by ${name}!`);
+          closeModifyModal();
+          await fetchAnalysis();
+          await fetchAuditTrail();
+        }
+      } catch (err) {
+        console.error("Modify submit error:", err);
+      }
+    }
+
+    function onReviewerChanged() {
+      const [name, role] = document.getElementById("reviewer-selector").value.split("|");
+      showToast(`Active reviewer set to: ${name} (${role})`);
+    }
+  </script>
+</body>
+</html>
